@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paris Reading Week Fare Tracker</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc;
+    --accent: #2f5bea; --good: #1a7f4b; --bad: #c0392b; --warn: #b7791f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141416; --card: #1d1d20; --ink: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+            --accent: #7b9bff; --good: #4fc58a; --bad: #ff7a6b; --warn: #e3b25a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+          border: 1px solid var(--line); background: var(--card); }
+  .pill.urgent { color: var(--bad); border-color: var(--bad); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 26px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .card .detail { color: var(--muted); font-size: 13px; }
+  .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: var(--ink); padding: 5px 12px; cursor: pointer; font: inherit; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  label { cursor: pointer; }
+  .chart-wrap { position: relative; height: 380px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .small { font-size: 12px; color: var(--muted); }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Paris · Reading Week fare tracker</h1>
+      <div class="sub" id="updated">Loading…</div>
+    </div>
+    <span class="pill" id="deadline"></span>
+  </header>
+
+  <div id="app">
+    <section class="cards" id="cards"></section>
+
+    <section class="panel">
+      <div class="controls">
+        <div class="seg" id="metric">
+          <button data-m="cheapest_nonstop" class="on">Nonstop</button>
+          <button data-m="cheapest">Any stops</button>
+        </div>
+        <label><input type="checkbox" id="showGoogle"> Overlay Google's price history</label>
+      </div>
+      <div class="controls" id="pairs"></div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    </section>
+
+    <section class="panel scroll">
+      <table>
+        <thead><tr>
+          <th>Dates</th><th>Cheapest nonstop</th><th>Cheapest any</th><th>Google says</th><th>Since last check</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <footer>
+    Prices are round trip, per person, from Google Flights at the time of each check and can change any minute.
+    Book on the airline's own site (Air Canada, Air France, Air Transat) and avoid self-transfer itineraries.
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script>
+const COLORS = ["#2f5bea", "#e4572e", "#17a398", "#b14aed", "#f2a541", "#3d9970", "#ff6f91"];
+const state = { metric: "cheapest_nonstop", showGoogle: false, hidden: new Set(), db: null, chart: null };
+
+const fmt = (n, cur) => n == null ? "—" : new Intl.NumberFormat("en-CA",
+  { style: "currency", currency: cur || "CAD", maximumFractionDigits: 0 }).format(n);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dayDiff = iso => Math.ceil((new Date(iso + "T23:59:59") - new Date()) / 864e5);
+const shortDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
+const pairLabel = o => `${o.origin} · ${shortDate(o.depart)} → ${shortDate(o.return)}`;
+
+function byKey(obs) {
+  const m = new Map();
+  for (const o of obs) { if (!m.has(o.key)) m.set(o.key, []); m.get(o.key).push(o); }
+  for (const list of m.values()) list.sort((a, b) => a.ts.localeCompare(b.ts));
+  return m;
+}
+
+function renderHeader(db) {
+  const s = db.settings || {};
+  document.getElementById("updated").textContent =
+    db.updated ? `Last checked ${new Date(db.updated).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}` : "No checks yet";
+  const pill = document.getElementById("deadline");
+  if (s.book_by) {
+    const d = dayDiff(s.book_by);
+    pill.textContent = d >= 0 ? `${d} day${d === 1 ? "" : "s"} to book-by date (${s.book_by})` : `Past book-by date (${s.book_by})`;
+    pill.classList.toggle("urgent", d <= 7);
+  }
+}
+
+function renderCards(db, groups) {
+  const cur = db.settings?.currency, target = db.settings?.target_price;
+  const latest = [...groups.values()].map(l => l[l.length - 1]);
+  const best = f => latest.filter(o => o[f]).sort((a, b) => a[f].price - b[f].price)[0];
+  const ns = best("cheapest_nonstop"), any = best("cheapest");
+  const allNs = db.observations.map(o => o.cheapest_nonstop?.price).filter(Boolean);
+  const low = allNs.length ? Math.min(...allNs) : null;
+  const level = ns?.price_level || any?.price_level;
+  const lvlClass = { low: "good", typical: "warn", high: "bad" }[level] || "";
+  const card = (label, value, detail, cls = "") =>
+    `<div class="card"><div class="label">${label}</div><div class="value ${cls}">${value}</div><div class="detail">${detail}</div></div>`;
+  document.getElementById("cards").innerHTML = [
+    card("Cheapest nonstop now", fmt(ns?.cheapest_nonstop.price, cur),
+      ns ? `${esc(ns.cheapest_nonstop.airlines)} · ${esc(pairLabel(ns))}` : "none found",
+      ns && target && ns.cheapest_nonstop.price <= target ? "good" : ""),
+    card("Cheapest with stops", fmt(any?.cheapest.price, cur),
+      any ? `${esc(any.cheapest.airlines)} · ${any.cheapest.stops} stop(s)` : "none found"),
+    card("Google's verdict", esc(level || "—"),
+      ns?.typical_low ? `typical ${fmt(ns.typical_low, cur)}–${fmt(ns.typical_high, cur)}` : "for the cheapest pair", lvlClass),
+    card("Your target", fmt(target, cur), low != null ? `lowest nonstop seen: ${fmt(low, cur)}` : "nonstop round trip"),
+  ].join("");
+}
+
+function renderPairs(groups) {
+  const box = document.getElementById("pairs");
+  box.innerHTML = [...groups.entries()].map(([k, l], i) =>
+    `<label style="color:${COLORS[i % COLORS.length]}"><input type="checkbox" data-k="${esc(k)}" ${state.hidden.has(k) ? "" : "checked"}> ${esc(pairLabel(l[0]))}</label>`
+  ).join("");
+  box.querySelectorAll("input").forEach(el => el.onchange = () => {
+    el.checked ? state.hidden.delete(el.dataset.k) : state.hidden.add(el.dataset.k);
+    renderChart();
+  });
+}
+
+function renderChart() {
+  const db = state.db, groups = byKey(db.observations), cur = db.settings?.currency;
+  const datasets = [];
+  let xs = [];
+  [...groups.entries()].forEach(([k, list], i) => {
+    if (state.hidden.has(k)) return;
+    const color = COLORS[i % COLORS.length];
+    const pts = list.filter(o => o[state.metric]).map(o => ({ x: new Date(o.ts), y: o[state.metric].price, o }));
+    xs.push(...pts.map(p => p.x));
+    datasets.push({ label: pairLabel(list[0]), data: pts, borderColor: color, backgroundColor: color,
+                    tension: 0.2, pointRadius: 3, borderWidth: 2 });
+    const hist = db.google_history?.[k];
+    if (state.showGoogle && hist?.length) {
+      const hp = hist.map(([t, p]) => ({ x: new Date(t * 1000), y: p }));
+      xs.push(...hp.map(p => p.x));
+      datasets.push({ label: `${pairLabel(list[0])} (Google history, any stops)`, data: hp, borderColor: color,
+                      borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.2 });
+    }
+  });
+  const target = db.settings?.target_price;
+  if (target && xs.length) {
+    const t = xs.map(Number);
+    datasets.push({ label: "Target", data: [{ x: new Date(Math.min(...t)), y: target }, { x: new Date(Math.max(...t)), y: target }],
+                    borderColor: "#1a7f4b", borderDash: [8, 5], borderWidth: 1.5, pointRadius: 0 });
+  }
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--muted").trim(), grid = css.getPropertyValue("--line").trim();
+  if (state.chart) state.chart.destroy();
+  state.chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: "nearest", intersect: false },
+      scales: {
+        x: { type: "time", time: { tooltipFormat: "MMM d, yyyy HH:mm" }, ticks: { color: ink }, grid: { color: grid } },
+        y: { ticks: { color: ink, callback: v => fmt(v, cur) }, grid: { color: grid } },
+      },
+      plugins: {
+        legend: { labels: { color: ink, boxWidth: 14, filter: i => i.text === "Target" || i.text.includes("Google") } },
+        tooltip: { callbacks: {
+          label: c => {
+            const o = c.raw.o?.[state.metric];
+            return `${c.dataset.label}: ${fmt(c.parsed.y, cur)}${o ? ` · ${o.airlines}${o.flights ? " " + o.flights : ""}` : ""}`;
+          } } },
+      },
+    },
+  });
+}
+
+function renderTable(db, groups) {
+  const cur = db.settings?.currency;
+  const cell = f => f ? `<td class="num">${fmt(f.price, cur)}<div class="small">${esc(f.airlines)}${f.flights ? " · " + esc(f.flights) : ""}${f.departs ? "<br>departs " + esc(f.departs) : ""}</div></td>` : `<td class="num">—</td>`;
+  document.getElementById("rows").innerHTML = [...groups.values()].map(list => {
+    const last = list[list.length - 1], prev = list[list.length - 2];
+    const a = last.cheapest_nonstop?.price ?? last.cheapest?.price, b = prev ? (prev.cheapest_nonstop?.price ?? prev.cheapest?.price) : null;
+    let change = "first check";
+    if (a != null && b != null) {
+      const d = a - b;
+      change = d === 0 ? "no change" : `<span class="${d < 0 ? "good" : "bad"}">${d < 0 ? "▼" : "▲"} ${fmt(Math.abs(d), cur)}</span>`;
+    }
+    const lvl = last.price_level ? `<span class="${{ low: "good", typical: "warn", high: "bad" }[last.price_level] || ""}">${esc(last.price_level)}</span>` : "—";
+    const typ = last.typical_low ? `<div class="small">typical ${fmt(last.typical_low, cur)}–${fmt(last.typical_high, cur)}</div>` : "";
+    return `<tr><td>${esc(pairLabel(last))}<div class="small">${esc(last.origin)} → ${esc(last.destination)}</div></td>
+      ${cell(last.cheapest_nonstop)}${cell(last.cheapest)}<td>${lvl}${typ}</td><td class="num">${change}</td></tr>`;
+  }).join("");
+}
+
+async function init() {
+  let db;
+  try {
+    const r = await fetch("data/prices.json?" + Date.now());
+    db = await r.json();
+  } catch { db = { observations: [] }; }
+  state.db = db;
+  renderHeader(db);
+  if (!db.observations?.length) {
+    document.getElementById("app").innerHTML =
+      `<div class="panel empty">No prices yet. Run the "Track fares" workflow in the repo's Actions tab, then reload.</div>`;
+    return;
+  }
+  const groups = byKey(db.observations);
+  renderCards(db, groups);
+  renderPairs(groups);
+  renderTable(db, groups);
+  renderChart();
+  document.querySelectorAll("#metric button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#metric button").forEach(x => x.classList.toggle("on", x === b));
+    state.metric = b.dataset.m; renderChart();
+  });
+  document.getElementById("showGoogle").onchange = e => { state.showGoogle = e.target.checked; renderChart(); };
+}
+init();
+</script>
+</body>
+</html>

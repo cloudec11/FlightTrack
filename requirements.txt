@@ -1,0 +1,2 @@
+# Only needed for the no-key fast-flights provider. The SerpApi provider uses the standard library.
+fast-flights==2.2

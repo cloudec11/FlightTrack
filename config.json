@@ -1,0 +1,28 @@
+{
+  "currency": "CAD",
+  "country": "ca",
+  "adults": 1,
+  "cabin": "economy",
+  "target_price": 800,
+  "alert_on": "nonstop",
+  "book_by": "2026-12-29",
+  "routes": [
+    {
+      "origin": "YYZ",
+      "destination": "CDG",
+      "pairs": [
+        ["2027-02-13", "2027-02-20"],
+        ["2027-02-13", "2027-02-21"],
+        ["2027-02-12", "2027-02-20"],
+        ["2027-02-14", "2027-02-21"]
+      ]
+    },
+    {
+      "origin": "YXU",
+      "destination": "CDG",
+      "pairs": [
+        ["2027-02-13", "2027-02-20"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "search_metadata": {"status": "Success"},
+  "best_flights": [
+    {
+      "flights": [
+        {"departure_airport": {"name": "Toronto Pearson", "id": "YYZ", "time": "2027-02-13 21:05"},
+         "arrival_airport": {"name": "Paris CDG", "id": "CDG", "time": "2027-02-14 10:30"},
+         "duration": 445, "airline": "Air Transat", "flight_number": "TS 188"}
+      ],
+      "total_duration": 445, "price": 912, "type": "Round trip"
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {"departure_airport": {"name": "Toronto Pearson", "id": "YYZ", "time": "2027-02-13 18:00"},
+         "arrival_airport": {"name": "Paris CDG", "id": "CDG", "time": "2027-02-14 07:25"},
+         "duration": 445, "airline": "Air France", "flight_number": "AF 357"}
+      ],
+      "total_duration": 445, "price": 1034, "type": "Round trip"
+    },
+    {
+      "flights": [
+        {"departure_airport": {"name": "Toronto Pearson", "id": "YYZ", "time": "2027-02-13 19:40"},
+         "arrival_airport": {"name": "Keflavik", "id": "KEF", "time": "2027-02-14 05:30"},
+         "duration": 350, "airline": "Icelandair", "flight_number": "FI 602"},
+        {"departure_airport": {"name": "Keflavik", "id": "KEF", "time": "2027-02-14 07:40"},
+         "arrival_airport": {"name": "Paris CDG", "id": "CDG", "time": "2027-02-14 12:55"},
+         "duration": 195, "airline": "Icelandair", "flight_number": "FI 542"}
+      ],
+      "layovers": [{"duration": 130, "name": "Keflavik", "id": "KEF"}],
+      "total_duration": 675, "price": 741, "type": "Round trip"
+    }
+  ],
+  "price_insights": {
+    "lowest_price": 741,
+    "price_level": "typical",
+    "typical_price_range": [780, 1150],
+    "price_history": [[1759363200, 1080], [1760572800, 1012], [1761782400, 965], [1762992000, 940], [1764201600, 918]]
+  }
+}
