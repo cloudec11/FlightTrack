@@ -2374,14 +2374,148 @@
    "typical_low": 870,
    "typical_high": 1200,
    "options_count": 4
+  },
+  {
+   "ts": "2026-12-21T21:39:46+00:00",
+   "key": "YYZ-CDG 2027-02-13 > 2027-02-20",
+   "origin": "YYZ",
+   "destination": "CDG",
+   "depart": "2027-02-13",
+   "return": "2027-02-20",
+   "provider": "serpapi",
+   "cheapest": {
+    "price": 744,
+    "airlines": "Air Transat, Porter Airlines",
+    "flights": "PD 113 / TS 110",
+    "stops": 1,
+    "departs": "2027-02-13 23:10",
+    "duration_min": 1680
+   },
+   "cheapest_nonstop": {
+    "price": 927,
+    "airlines": "Air Canada",
+    "flights": "AC 872",
+    "stops": 0,
+    "departs": "2027-02-13 21:15",
+    "duration_min": 425
+   },
+   "price_level": "typical",
+   "typical_low": 700,
+   "typical_high": 830,
+   "options_count": 8
+  },
+  {
+   "ts": "2026-12-21T21:39:46+00:00",
+   "key": "YYZ-CDG 2027-02-13 > 2027-02-21",
+   "origin": "YYZ",
+   "destination": "CDG",
+   "depart": "2027-02-13",
+   "return": "2027-02-21",
+   "provider": "serpapi",
+   "cheapest": {
+    "price": 746,
+    "airlines": "Icelandair",
+    "flights": "FI 602 / FI 542",
+    "stops": 1,
+    "departs": "2027-02-13 19:40",
+    "duration_min": 620
+   },
+   "cheapest_nonstop": {
+    "price": 900,
+    "airlines": "Air Canada",
+    "flights": "AC 872",
+    "stops": 0,
+    "departs": "2027-02-13 21:15",
+    "duration_min": 425
+   },
+   "price_level": "typical",
+   "typical_low": 700,
+   "typical_high": 830,
+   "options_count": 8
+  },
+  {
+   "ts": "2026-12-21T21:39:46+00:00",
+   "key": "YYZ-CDG 2027-02-12 > 2027-02-20",
+   "origin": "YYZ",
+   "destination": "CDG",
+   "depart": "2027-02-12",
+   "return": "2027-02-20",
+   "provider": "serpapi",
+   "cheapest": {
+    "price": 821,
+    "airlines": "Air Canada",
+    "flights": "AC 410 / AC 870",
+    "stops": 1,
+    "departs": "2027-02-12 12:00",
+    "duration_min": 985
+   },
+   "cheapest_nonstop": {
+    "price": 1135,
+    "airlines": "Air France",
+    "flights": "AF 357",
+    "stops": 0,
+    "departs": "2027-02-12 18:30",
+    "duration_min": 445
+   },
+   "price_level": "typical",
+   "typical_low": 700,
+   "typical_high": 830,
+   "options_count": 9
+  },
+  {
+   "ts": "2026-12-21T21:39:46+00:00",
+   "key": "YYZ-CDG 2027-02-14 > 2027-02-21",
+   "origin": "YYZ",
+   "destination": "CDG",
+   "depart": "2027-02-14",
+   "return": "2027-02-21",
+   "provider": "serpapi",
+   "cheapest": {
+    "price": 639,
+    "airlines": "Icelandair",
+    "flights": "FI 602 / FI 542",
+    "stops": 1,
+    "departs": "2027-02-14 19:40",
+    "duration_min": 620
+   },
+   "cheapest_nonstop": {
+    "price": 790,
+    "airlines": "Air Canada",
+    "flights": "AC 872",
+    "stops": 0,
+    "departs": "2027-02-14 21:15",
+    "duration_min": 425
+   },
+   "price_level": "low",
+   "typical_low": 700,
+   "typical_high": 830,
+   "options_count": 8
+  },
+  {
+   "ts": "2026-12-21T21:39:46+00:00",
+   "key": "YXU-CDG 2027-02-13 > 2027-02-20",
+   "origin": "YXU",
+   "destination": "CDG",
+   "depart": "2027-02-13",
+   "return": "2027-02-20",
+   "provider": "serpapi",
+   "cheapest": {
+    "price": 930,
+    "airlines": "Air Canada",
+    "flights": "AC 8258 / AC 872",
+    "stops": 1,
+    "departs": "2027-02-13 17:50",
+    "duration_min": 630
+   },
+   "cheapest_nonstop": null,
+   "price_level": "typical",
+   "typical_low": 870,
+   "typical_high": 1150,
+   "options_count": 4
   }
  ],
  "google_history": {
   "YYZ-CDG 2027-02-12 > 2027-02-20": [
-   [
-    1792555200,
-    785
-   ],
    [
     1792641600,
     814
@@ -2621,13 +2755,13 @@
    [
     1797742800,
     821
+   ],
+   [
+    1797829200,
+    821
    ]
   ],
   "YYZ-CDG 2027-02-14 > 2027-02-21": [
-   [
-    1792555200,
-    648
-   ],
    [
     1792641600,
     783
@@ -2867,6 +3001,10 @@
    [
     1797742800,
     639
+   ],
+   [
+    1797829200,
+    639
    ]
   ],
   "YXU-CDG 2027-02-13 > 2027-02-20": [
@@ -3049,13 +3187,13 @@
    [
     1797742800,
     930
+   ],
+   [
+    1797829200,
+    930
    ]
   ],
   "YYZ-CDG 2027-02-13 > 2027-02-20": [
-   [
-    1792555200,
-    785
-   ],
    [
     1792641600,
     809
@@ -3295,13 +3433,13 @@
    [
     1797742800,
     744
+   ],
+   [
+    1797829200,
+    744
    ]
   ],
   "YYZ-CDG 2027-02-13 > 2027-02-21": [
-   [
-    1792555200,
-    753
-   ],
    [
     1792641600,
     648
@@ -3541,10 +3679,14 @@
    [
     1797742800,
     746
+   ],
+   [
+    1797829200,
+    746
    ]
   ]
  },
- "updated": "2026-12-20T17:44:52+00:00",
+ "updated": "2026-12-21T21:39:46+00:00",
  "settings": {
   "currency": "CAD",
   "target_price": 800,
